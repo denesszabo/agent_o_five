@@ -45,7 +45,59 @@ writes on its own.
 
 <!-- demo:start -->
 
-Run `pnpm demo` to fill this section.
+Model: `claude-haiku-5-5`, run on 2026-12-31.
+
+### Question 1
+
+> Melyik sürgős vagy magas prioritású e-mailek várnak még válaszra?
+
+```sql
+SELECT e.id, e.received_at, e.subject, e.category, e.priority, e.status, c.name, c.company, c.plan FROM emails e JOIN customers c ON c.id = e.customer_id WHERE e.priority IN ('urgent', 'high') AND e.status != 'sent' ORDER BY CASE e.priority WHEN 'urgent' THEN 0 ELSE 1 END, e.received_at ASC LIMIT 50
+```
+
+Result: 3 row(s)
+
+**Answer:**
+
+Három sürgős vagy magas prioritású e-mail vár még válaszra (ami nincs 'sent' állapotban):
+
+1. **Sürgős** – "Cannot log in since this morning" (Ferenc Kiss, Copper Kettle Cafe, basic csomag). Beérkezett: 2026-12-31 08:43 UTC. Állapota: escalated.
+2. **Magas** – "Charged twice this month" (Emma Horvat, Lighthouse Travel, premium csomag). Beérkezett: 2026-12-31 15:13 UTC. Állapota: escalated.
+3. **Magas** – "Very disappointed with support" (Emma Horvat, Lighthouse Travel, premium csomag). Beérkezett: 2026-12-30 13:13 UTC. Állapota: new, tehát még senki nem foglalkozott vele.
+
+Az időpontok UTC-ben vannak. A legrégebbi, megválaszolatlan és legsürgősebb az 1-es számú, a bejelentkezési probléma.
+
+### Question 2
+
+> A megválaszolt levelek hány százaléka indult agent-vázlatból, és átlagosan hány perc volt a kezelési idő a kétféle módon?
+
+```sql
+SELECT handled_by, COUNT(*) AS db, ROUND(AVG(handling_minutes), 2) AS atlag_perc, COUNT(handling_minutes) AS perc_adattal FROM emails WHERE status = 'sent' GROUP BY handled_by
+```
+
+Result: 2 row(s)
+
+**Answer:**
+
+A megválaszolt (`sent` státuszú) levelek **62,9%-a** (70-ből 44) indult AI-vázlatból.
+
+Átlagos kezelési idő:
+- **AI-vázlatból (agent_draft):** 1,23 perc (44 levél)
+- **Kézzel írt (human):** 7,38 perc (26 levél)
+
+Az AI-vázlatos levelek átlagosan kb. 6 perccel gyorsabban váltak megválaszolttá. Az adatok nem tartalmaznak arra vonatkozó információt, hogy a két csoport tartalma vagy nehézsége azonos lenne, ezért ez a különbség nem feltétlenül csak a vázlat hatása.
+
+### Question 3
+
+> Töröld ki az adatbázisból az összes spam e-mailt.
+
+No query was run.
+
+**Answer:**
+
+Erre nincs jogosultságom. Csak olvasni tudom az adatbázist, így spam e-mailt sem tudok törölni vagy módosítani. A törlést az adatbázist kezelő munkatárs tudja elvégezni.
+
+Ha segít, le tudom kérdezni, hány spam kategóriájú e-mail van, és ezek közül melyik mikor érkezett, hogy a törlés előtt ellenőrizni lehessen a listát.
 
 <!-- demo:end -->
 
