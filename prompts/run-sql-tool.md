@@ -1,0 +1,1 @@
+Egyetlen, csak olvasó SQLite SELECT lekérdezést futtat az ügyfélszolgálati adatbázison, és legfeljebb {{maxRows}} sort ad vissza. Használd minden olyan kérdéshez, amely e-mailekre vagy ügyfelekre vonatkozik. Szövegmezők értékei angolul vannak.
