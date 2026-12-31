@@ -56,3 +56,34 @@ it('sends a rejected query back to the model and stops at the step limit', async
   assert.match(outcomes[0]!, /Rejected/);
   assert.match(JSON.stringify(model.doGenerateCalls[1]!.prompt), /Rejected/);
 });
+
+it('does not resend thinking blocks of earlier turns', async () => {
+  const model = new MockLanguageModelV4({
+    doGenerate: async () => ({
+      content: [{ type: 'text', text: 'second answer' }],
+      finishReason: { unified: 'stop', raw: undefined },
+      usage,
+      warnings: [],
+    }),
+  });
+
+  await ask({
+    model,
+    database,
+    messages: [
+      { role: 'user', content: 'first question' },
+      {
+        role: 'assistant',
+        content: [
+          { type: 'reasoning', text: 'old thought', providerOptions: { anthropic: { signature: 'old-signature' } } },
+          { type: 'text', text: 'first answer' },
+        ],
+      },
+      { role: 'user', content: 'second question' },
+    ],
+  });
+
+  const prompt = JSON.stringify(model.doGenerateCalls[0]!.prompt);
+  assert.doesNotMatch(prompt, /old-signature/);
+  assert.match(prompt, /first answer/);
+});

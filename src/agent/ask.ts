@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { generateText, isStepCount } from 'ai';
+import { generateText, isStepCount, pruneMessages } from 'ai';
 import type { LanguageModel, ModelMessage } from 'ai';
 import { MAX_OUTPUT_TOKENS, MAX_ROWS, MAX_STEPS } from '../config.ts';
 import { readSchema } from '../db/open-database.ts';
@@ -26,7 +26,9 @@ export async function ask({ model, database, messages, onQuery }: AskOptions) {
       now: new Date().toISOString().slice(0, 16).replace('T', ' '),
       schema: readSchema(database),
     }),
-    messages,
+    // Thinking blocks of earlier turns are bound to the system prompt of that turn, which contains
+    // the current time. The API rejects them later, so only the text and the tool calls are resent.
+    messages: pruneMessages({ messages, reasoning: 'all' }),
     tools: { run_sql: createRunSqlTool({ database, description, onQuery }) },
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     stopWhen: isStepCount(MAX_STEPS),
