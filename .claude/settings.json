@@ -1,0 +1,16 @@
+{
+  "includeCoAuthoredBy": false,
+  "permissions": {
+    "allow": [
+      "Bash(pnpm install)",
+      "Bash(pnpm test)",
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm db:seed)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "ask": ["Bash(git push:*)", "Bash(pnpm demo)"],
+    "deny": ["Read(./.env)", "Read(./.env.local)", "Edit(./.env)", "Bash(cat .env)"]
+  }
+}

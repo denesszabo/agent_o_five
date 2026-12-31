@@ -1,0 +1,7 @@
+node_modules/
+.env
+data/*.db
+.playwright-mcp/
+.claude/settings.local.json
+.DS_Store
+.idea/

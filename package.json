@@ -1,0 +1,24 @@
+{
+  "name": "support-inbox-agent",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "db:seed": "node --disable-warning=ExperimentalWarning src/db/seed.ts",
+    "agent": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/cli.ts",
+    "demo": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/demo.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.129",
+    "ai": "^7.1.23",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}
